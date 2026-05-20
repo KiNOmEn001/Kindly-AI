@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Quiz Game - Test your knowledge with intelligent questions">
+    <title>IntelliQuiz - AI-Powered Learning Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --background-color: #f8fafc;
+            --text-color: #1e293b;
+            --correct-color: #16a34a;
+            --incorrect-color: #dc2626;
+            --warning-color: #d97706;
+            --light-gray: #e2e8f0;
+            --dark-gray: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .header p {
+            color: var(--dark-gray);
+        }
+
+        .quiz-container {
+            margin: 2rem 0;
+        }
+
+        .question-card {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .question-card .category-tag {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: none;
+            font-weight: 500;
+        }
+
+        .correct {
+            background-color: #dcfce7;
+            color: var(--correct-color);
+            border-left: 4px solid var(--correct-color);
+        }
+
+        .incorrect {
+            background-color: #fee2e2;
+            color: var(--incorrect-color);
+            border-left: 4px solid var(--incorrect-color);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        .stats span {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .progress-container {
+            margin-top: 1.5rem;
+            background-color: var(--light-gray);
+            border-radius: 0.5rem;
+            height: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+            color: var(--dark-gray);
+        }
+
+        .loading-spinner {
+            border: 3px solid var(--light-gray);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .difficulty-selector {
+            margin: 1rem 0;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .difficulty-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .hint-container {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .hint-btn {
+            background-color: transparent;
+            color: var(--warning-color);
+            padding: 0;
+            text-decoration: underline;
+            font-size: 0.875rem;
+        }
+
+        .hint-text {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background-color: #fef9c3;
+            border-left: 4px solid var(--warning-color);
+            border-radius: 0 0.5rem 0.5rem 0;
+            color: var(--text-color);
+        }
+
+        .timer {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            background-color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-brain"></i> IntelliQuiz</h1>
+            <p>AI-Powered Knowledge Challenge</p>
+        </header>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+            <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+            <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+        </div>
+
+        <div class="stats">
+            <div>Questions: <span id="attemptCount">0</span></div>
+            <div>Correct: <span id="score">0</span></div>
+            <div>Streak: <span id="streak">0</span></div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <main class="quiz-container">
+            <div class="question-card">
+                <div class="timer" id="timer">30s</div>
+                <div class="category-tag" id="categoryTag">General</div>
+                <p id="question">Select a difficulty and click "New Question" to start</p>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Generating your question...</p>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="answerInput" placeholder="Enter your answer..." aria-label="Your answer" autocomplete="off">
+                <button onclick="checkAnswer()" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Submit
+                </button>
+                <button onclick="generateQuestion()" id="newQuestionBtn">
+                    <i class="fas fa-sync-alt"></i> New Question
+                </button>
+            </div>
+
+            <div class="hint-container" id="hintContainer">
+                <button class="hint-btn" onclick="showHint()">
+                    <i class="fas fa-lightbulb"></i> Need a hint?
+                </button>
+                <div class="hint-text" id="hintText"></div>
+            </div>
+
+            <div id="feedback" class="feedback"></div>
+        </main>
+    </div>
+
+<script>
+    // Game state
+    const gameState = {
+        attempts: 0,
+        score: 0,
+        streak: 0,
+        currentQuestion: '',
+        correctAnswer: '',
+        currentCategory: 'General',
+        currentDifficulty: 'easy',
+        timer: null,
+        timeLeft: 30,
+        hintAvailable: false,
+        MISTRAL_API_KEY: "PB1YjvrlGDByR0ZME7ir4zNL69cw2JXS"
+    };
+
+    // DOM elements
+    const elements = {
+        question: document.getElementById('question'),
+        answerInput: document.getElementById('answerInput'),
+        submitBtn: document.getElementById('submitBtn'),
+        newQuestionBtn: document.getElementById('newQuestionBtn'),
+        feedback: document.getElementById('feedback'),
+        attemptCount: document.getElementById('attemptCount'),
+        score: document.getElementById('score'),
+        streak: document.getElementById('streak'),
+        progressBar: document.getElementById('progressBar'),
+        loading: document.getElementById('loading'),
+        categoryTag: document.getElementById('categoryTag'),
+        hintContainer: document.getElementById('hintContainer'),
+        hintText: document.getElementById('hintText'),
+        timer: document.getElementById('timer'),
+        difficultyBtns: document.querySelectorAll('.difficulty-btn')
+    };
+
+    // Initialize the app
+    function init() {
+        // Set up difficulty buttons
+        elements.difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                elements.difficultyBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameState.currentDifficulty = btn.dataset.difficulty;
+                generateQuestion();
+            });
+        });
+
+        // Set up keyboard shortcuts
+        elements.answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Focus input when question is generated
+        elements.answerInput.addEventListener('focus', () => {
+            if (gameState.currentQuestion) {
+                startTimer();
+            }
+        });
+    }
+
+    // Generate a new question
+    async function generateQuestion() {
+        // Reset state
+        resetQuestionState();
+        
+        // Show loading state
+        elements.loading.style.display = 'block';
+        elements.question.textContent = 'Generating your question...';
+        elements.newQuestionBtn.disabled = true;
+        elements.submitBtn.disabled = true;
+        elements.answerInput.disabled = true;
+        elements.hintContainer.style.display = 'none';
+
+        try {
+            const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${gameState.MISTRAL_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "mistral-small",
+                    messages: [{
+                        role: "system",
+                        content: `Generate a unique  question ${gameState.currentDifficulty} difficulty quiz question with answer and category. 
+                                  Also provide a hint. Format as JSON: 
+                                  {"question": "...", "answer": "...", "category": "...", "hint": "..."}`
+                    }],
+                    max_tokens: 300,
+                    response_format: { type: "json_object" }
+                })
+            });
+
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+
+            const data = await response.json();
+            let quizData;
+            
+            try {
+                quizData = JSON.parse(data.choices[0].message.content);
+            } catch (e) {
+                // Fallback to text parsing if JSON fails
+                quizData = parseTextResponse(data.choices[0].message.content);
+            }
+
+            // Validate response
+            if (!quizData.question || !quizData.answer) {
+                throw new Error('Invalid question format received');
+            }
+
+            // Update game state
+            gameState.currentQuestion = quizData.question;
+            gameState.correctAnswer = quizData.answer;
+            gameState.currentCategory = quizData.category || 'General';
+            gameState.hintAvailable = quizData.hint || '';
+            
+            // Update UI
+            elements.question.textContent = gameState.currentQuestion;
+            elements.categoryTag.textContent = gameState.currentCategory;
+            elements.answerInput.value = '';
+            elements.answerInput.focus();
+            
+            // Prepare for answer
+            elements.submitBtn.disabled = false;
+            elements.answerInput.disabled = false;
+            
+            // Show hint button if available
+            if (gameState.hintAvailable) {
+                elements.hintContainer.style.display = 'block';
+                elements.hintText.textContent = '';
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            elements.question.textContent = `Error: ${error.message}. Please try again.`;
+            elements.feedback.textContent = '';
+            elements.feedback.style.display = 'none';
+        } finally {
+            elements.loading.style.display = 'none';
+            elements.newQuestionBtn.disabled = false;
+            updateProgressBar();
+        }
+    }
+
+    // Fallback text parsing
+    function parseTextResponse(text) {
+        const result = {
+            question: '',
+            answer: '',
+            category: 'General',
+            hint: ''
+        };
+        
+        // Try to extract question and answer
+        const qaMatch = text.match(/(?:Q(?:uestion)?:\s*([^\n]+)\s*A(?:nswer)?:\s*([^\n]+))/i);
+        if (qaMatch) {
+            result.question = qaMatch[1].trim();
+            result.answer = qaMatch[2].trim().replace(/\.$/, '');
+        }
+        
+        // Try to extract category
+        const categoryMatch = text.match(/Category:\s*([^\n]+)/i);
+        if (categoryMatch) {
+            result.category = categoryMatch[1].trim();
+        }
+        
+        // Try to extract hint
+        const hintMatch = text.match(/Hint:\s*([^\n]+)/i);
+        if (hintMatch) {
+            result.hint = hintMatch[1].trim();
+        }
+        
+        return result;
+    }
+
+    // Check user's answer
+    function checkAnswer() {
+        const userAnswer = elements.answerInput.value.trim();
+        if (!userAnswer) {
+            elements.feedback.textContent = 'Please enter an answer';
+            elements.feedback.className = 'feedback incorrect';
+            elements.feedback.style.display = 'block';
+            return;
+        }
+
+        // Stop timer
+        stopTimer();
+        
+        // Check answer (fuzzy matching for better UX)
+        const isCorrect = isAnswerCorrect(userAnswer, gameState.correctAnswer);
+        
+        // Update game state
+        gameState.attempts++;
+        if (isCorrect) {
+            gameState.score++;
+            gameState.streak++;
+        } else {
+            gameState.streak = 0;
+        }
+        
+        // Update UI
+        elements.feedback.textContent = isCorrect 
+            ? `Correct! 🎉 (Answer: ${gameState.correctAnswer})` 
+            : `Incorrect. The correct answer is: ${gameState.correctAnswer}`;
+            
+        elements.feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        elements.feedback.style.display = 'block';
+        
+        elements.attemptCount.textContent = gameState.attempts;
+        elements.score.textContent = gameState.score;
+        elements.streak.textContent = gameState.streak;
+        
+        elements.submitBtn.disabled = true;
+        elements.answerInput.disabled = true;
+        
+        updateProgressBar();
+        
+        // Auto-generate new question after delay if correct
+        if (isCorrect) {
+            setTimeout(generateQuestion, 3000);
+        }
+    }
+
+    // Fuzzy answer matching
+    function isAnswerCorrect(userAnswer, correctAnswer) {
+        // Basic case-insensitive comparison
+        if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+            return true;
+        }
+        
+        // Remove articles for more flexible matching
+        const removeArticles = (str) => str.replace(/^(a|an|the)\s+/i, '').trim();
+        if (removeArticles(userAnswer).toLowerCase() === removeArticles(correctAnswer).toLowerCase()) {
+            return true;
+        }
+        
+        // Numeric equivalence (e.g., "5" vs "five")
+        const numberWords = {
+            'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 
+            'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9
+        };
+        
+        if (!isNaN(userAnswer) && !isNaN(correctAnswer)) {
+            return parseFloat(userAnswer) === parseFloat(correctAnswer);
+        } else if (numberWords[userAnswer.toLowerCase()] !== undefined) {
+            return numberWords[userAnswer.toLowerCase()] === parseInt(correctAnswer) || 
+                   numberWords[userAnswer.toLowerCase()].toString() === correctAnswer;
+        } else if (numberWords[correctAnswer.toLowerCase()] !== undefined) {
+            return numberWords[correctAnswer.toLowerCase()] === parseInt(userAnswer) || 
+                   numberWords[correctAnswer.toLowerCase()].toString() === userAnswer;
+        }
+        
+        // Allow for minor typos (very basic implementation)
+        const similarity = getSimilarity(userAnswer.toLowerCase(), correctAnswer.toLowerCase());
+        return similarity > 0.8; // 80% similar
+    }
+
+    // Basic similarity calculation (Levenshtein distance based)
+    function getSimilarity(s1, s2) {
+        const longer = s1.length > s2.length ? s1 : s2;
+        const shorter = s1.length > s2.length ? s2 : s1;
+        
+        if (longer.length === 0) return 1.0;
+        
+        const distance = levenshteinDistance(longer, shorter);
+        return (longer.length - distance) / parseFloat(longer.length);
+    }
+
+    // Levenshtein distance implementation
+    function levenshteinDistance(s, t) {
+        if (s.length === 0) return t.length;
+        if (t.length === 0) return s.length;
+        
+        const matrix = [];
+        for (let i = 0; i <= s.length; i++) {
+            matrix[i] = [i];
+        }
+        for (let j = 0; j <= t.length; j++) {
+            matrix[0][j] = j;
+        }
+        
+        for (let i = 1; i <= s.length; i++) {
+            for (let j = 1; j <= t.length; j++) {
+                const cost = s.charAt(i-1) === t.charAt(j-1) ? 0 : 1;
+                matrix[i][j] = Math.min(
+                    matrix[i-1][j] + 1,    // deletion
+                    matrix[i][j-1] + 1,    // insertion
+                    matrix[i-1][j-1] + cost // substitution
+                );
+            }
+        }
+        
+        return matrix[s.length][t.length];
+    }
+
+    // Show hint to the user
+    function showHint() {
+        if (gameState.hintAvailable) {
+            elements.hintText.textContent = gameState.hintAvailable;
+        }
+    }
+
+    // Timer functions
+    function startTimer() {
+        stopTimer(); // Clear any existing timer
+        gameState.timeLeft = 30;
+        updateTimerDisplay();
+        
+        gameState.timer = setInterval(() => {
+            gameState.timeLeft--;
+            updateTimerDisplay();
+            
+            if (gameState.timeLeft <= 0) {
+                stopTimer();
+                elements.feedback.textContent = `Time's up! The answer was: ${gameState.correctAnswer}`;
+                elements.feedback.className = 'feedback incorrect';
+                elements.feedback.style.display = 'block';
+                elements.submitBtn.disabled = true;
+                elements.answerInput.disabled = true;
+                
+                gameState.attempts++;
+                gameState.streak = 0;
+                elements.attemptCount.textContent = gameState.attempts;
+                elements.streak.textContent = gameState.streak;
+                
+                updateProgressBar();
+                
+                // Auto-generate new question after delay
+                setTimeout(generateQuestion, 3000);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (gameState.timer) {
+            clearInterval(gameState.timer);
+            gameState.timer = null;
+        }
+    }
+
+    function updateTimerDisplay() {
+        elements.timer.textContent = `${gameState.timeLeft}s`;
+        
+        // Change color when time is running low
+        if (gameState.timeLeft <= 10) {
+            elements.timer.style.color = 'var(--incorrect-color)';
+        } else {
+            elements.timer.style.color = 'var(--primary-color)';
+        }
+    }
+
+    // Reset question state
+    function resetQuestionState() {
+        stopTimer();
+        gameState.timeLeft = 30;
+        elements.timer.textContent = '30s';
+        elements.timer.style.color = 'var(--primary-color)';
+        elements.feedback.style.display = 'none';
+    }
+
+    // Update progress bar
+    function updateProgressBar() {
+        const percentage = gameState.attempts > 0 
+            ? (gameState.score / gameState.attempts) * 100 
+            : 0;
+        elements.progressBar.style.width = `${percentage}%`;
+    }
+
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

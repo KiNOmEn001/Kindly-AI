@@ -1,0 +1,52 @@
+//convensation TABLE  f
+
+CREATE TABLE conversations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    conversation_id VARCHAR(255) NOT NULL,
+    role ENUM('user', 'assistant') NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+
+
+
+//users TABLE
+ CREATE TABLE users (
+  id int(11) NOT NULL AUTO_INCREMENT,
+  email varchar(255) NOT NULL,
+  password varchar(255) NOT NULL,
+  created_at timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (id),
+  UNIQUE KEY email (email)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+
+
+
+after you put this in  the users query put this also  for the paystack to work
+
+ALTER TABLE users
+ADD COLUMN has_paid BOOLEAN DEFAULT FALSE,
+ADD COLUMN payment_reference VARCHAR(255),
+ADD COLUMN usage_count INT DEFAULT 0;
+
+
+
+ignore this postgresql://ab_ai_tech_user:3D7V9dgKav7kdkWz36iXZjCCVIds1tCj@dpg-cv9fiv52ng1s73d4fka0-a/ab_ai_tech
+ 
+add this 
+CREATE TABLE user_settings (
+    user_id INT PRIMARY KEY,
+    theme VARCHAR(20) DEFAULT 'dark',
+    font_size INT DEFAULT 16,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+AFTER THAT ADD THIS  
+
+ALTER TABLE users 
+ADD COLUMN subscription_type ENUM('monthly', 'yearly') DEFAULT NULL,
+ADD COLUMN subscription_expiry DATETIME DEFAULT NULL;
